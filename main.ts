@@ -33,6 +33,18 @@ function main(): void {
   if (/[\r\n\x00-\x1f\x7f]/.test(ENTRY)) {
     throw new Error("gate: entry must be a single line with no control characters");
   }
+  // The fail itself must be in the text: the intended phrase and the wrong
+  // word, so an edit can never silently drop the joke and leave a plain line.
+  const INTENDED = "'I'll be there in a sec'";
+  const WRONG = "'I'll be there in a sect'";
+  if (!ENTRY.includes(INTENDED) || !ENTRY.includes(WRONG)) {
+    throw new Error("gate: entry must contain both the intended phrase and the wrong word");
+  }
+  // A complete line ends in terminal punctuation; a cut-off fragment reads
+  // as a truncated fail, not a finished one.
+  if (!/[.!?]$/.test(ENTRY)) {
+    throw new Error("gate: entry must end with terminal punctuation");
+  }
   // The leaderboard's Size column shows bytes; keep the file small as well.
   const byteLen = Buffer.byteLength(ENTRY, "utf8");
   if (byteLen > 199) {
